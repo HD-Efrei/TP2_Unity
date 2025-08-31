@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: f780b122b548a1f489c018f8645c202d
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - rb2D: {instanceID: 0}
+  - animator: {instanceID: 0}
+  - startText: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
