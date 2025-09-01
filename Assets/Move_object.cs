@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using TMPro;
 
 public class Move_object : MonoBehaviour
@@ -20,6 +22,8 @@ public class Move_object : MonoBehaviour
 
     [SerializeField]
     private GameObject startText;
+    [SerializeField]
+    private TMP_Text startTextTMP;
 
     private bool isGameOver = false;
 
@@ -32,9 +36,9 @@ public class Move_object : MonoBehaviour
     [SerializeField]
     private Renderer backgroundRenderer;   // MeshRenderer OU SpriteRenderer
     [SerializeField]
-    private Material bgMatAt10;            // material nuit
+    private Material MatJour;            // material nuit
     [SerializeField]
-    private Material bgMatAt20;            // material jour
+    private Material MatNuit;            // material jour
 
     [SerializeField]
     private RuntimeAnimatorController skinRouge;     // skin bird rouge
@@ -49,11 +53,15 @@ public class Move_object : MonoBehaviour
     [SerializeField]
     private Material pipeMatDefault;
     [SerializeField]
-    private Material pipeMatAt10;    // (TuyauRouge)
+    private Material pipeRed;    // (TuyauRouge)
 
 
     [SerializeField]
     private TMP_Text bestText;
+
+    [Header("UI Game Over")]
+    [SerializeField]
+    private GameObject gameOverUI;
 
 
     void Start()
@@ -67,6 +75,16 @@ public class Move_object : MonoBehaviour
         {
             startText.SetActive(true);
         }
+
+        if (!startTextTMP && startText)
+        {
+            startTextTMP = startText.GetComponentInChildren<TMP_Text>(true);
+        }
+        if (startTextTMP)
+        {
+            startTextTMP.text = "Appuyez sur ESPACE pour commencer";
+        }
+
         if (scoreText)
         {
             scoreText.text = "0";
@@ -92,17 +110,24 @@ public class Move_object : MonoBehaviour
             foreach (var pb in FindObjectsOfType<PillarBehaviour>())
         #endif
             pb.SetMaterial(pipeMatDefault);
+
+
+        if (gameOverUI)
+        {
+            gameOverUI.SetActive(false);
+        }
     }
 
     void Update()
     {
-        if (isGameOver)
-        {
-            return;
-        }
-        
         bool pressed = (Keyboard.current?.spaceKey.wasPressedThisFrame ?? false)
                     || (Gamepad.current?.buttonSouth.wasPressedThisFrame ?? false);
+
+        if (isGameOver)
+        {
+            if (pressed) Restart();
+            return;
+        }
 
         if (pressed)
         {
@@ -165,6 +190,26 @@ public class Move_object : MonoBehaviour
         if (table) table.Refresh();
 
         rb2D.linearVelocity = Vector2.zero;
+
+        if (gameOverUI)
+        {
+            gameOverUI.SetActive(true);
+        }
+
+        if (startText)
+        {
+            startText.SetActive(true);
+        }
+        if (!startTextTMP && startText)
+        {
+            startTextTMP = startText.GetComponentInChildren<TMP_Text>(true);
+        }
+        if (startTextTMP)
+        {
+            startTextTMP.text = "Appuyez sur ESPACE pour recommencer";
+        }
+        startText?.transform.SetAsLastSibling();
+
         Time.timeScale = 0f;
     }
     public void AddScore(int amount = 1)
@@ -184,13 +229,13 @@ public class Move_object : MonoBehaviour
         {
             milestone10Done = true;
             ApplySkin(skinRouge);
-            ChangePipeMaterial(pipeMatAt10);
+            ChangePipeMaterial(pipeRed);
         }
-        if (!milestone20Done && score >= 22)
+        if (!milestone20Done && score >= 20)
         {
             milestone20Done = true;
             ApplySkin(skinBleu);
-            ChangeBackground(bgMatAt20);
+            ChangeBackground(MatNuit);
         }
     }
 
@@ -218,6 +263,12 @@ public class Move_object : MonoBehaviour
             foreach (var pb in FindObjectsOfType<PillarBehaviour>())
         #endif
             pb.SetMaterial(m);
+    }
+
+    private void Restart()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
 }
